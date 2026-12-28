@@ -1,0 +1,9 @@
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The sign-in page rejects my correct password.", "completion": "login"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The verification code never arrives.", "completion": "login"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: Signing in sends me back to the sign-in page.", "completion": "login"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The app closes as soon as I open a tab.", "completion": "crash"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The application unexpectedly exits during export.", "completion": "crash"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: Opening a large file makes the app quit.", "completion": "crash"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The toolbar icons overlap on a small window.", "completion": "ui"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The settings button label is cut off.", "completion": "ui"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The menu text is unreadable in dark mode.", "completion": "ui"}

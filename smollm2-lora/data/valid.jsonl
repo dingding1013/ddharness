@@ -1,0 +1,3 @@
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The account is stuck at the password prompt.", "completion": "login"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The program quits when I open a saved project.", "completion": "crash"}
+{"prompt": "Classify this bug as login, crash, or ui. Reply with one label only.\nBug: The dialog buttons are too wide for the window.", "completion": "ui"}

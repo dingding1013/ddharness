@@ -1,0 +1,61 @@
+# macOS 和编辑器本地文件
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+
+# Python 环境、缓存、构建和测试产物
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+
+# 本地配置和密钥，保留可共享的环境变量模板
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+
+# Ollama 模型、Hugging Face 下载缓存和 LoRA 训练产物
+/models/
+/smollm2-lora/hf-cache/
+/smollm2-lora/adapters/
+/smollm2-lora/checkpoints/
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.ckpt
+
+# 微调数据只保留课程中的两份小样例
+/smollm2-lora/data/*
+!/smollm2-lora/data/train.jsonl
+!/smollm2-lora/data/valid.jsonl
+
+# 工具练习目录只保留 Hello World 样例
+/mini-harness/workspace/*
+!/mini-harness/workspace/a.txt
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# 本机路径笔记和个人求职资料，保留课程复盘模板
+/常用命令.md
+/interview/全栈工程师技术面试题及答案.md

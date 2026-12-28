@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 02 · 从两点的斜率到一点的导数</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#132e42;font:17px/1.55 system-ui,"PingFang SC",sans-serif}main{max-width:990px;margin:auto;padding:22px 26px}header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:25px;margin:0}.row{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;background:white;border:1px solid #dbe3e8;border-radius:16px;margin-top:14px;padding:13px 19px 14px 6px}svg{display:block;width:100%;font-size:16px}aside{padding:0 6px 0 14px}#title{font-size:20px;font-weight:650}#values{line-height:1.9;margin:10px 0}#eq{font-size:22px;font-weight:680;background:#fff3e7;padding:9px 13px;border-radius:9px;color:#a74309}#hint{font-size:16px;color:#455870;margin:14px 0 0}b{font-weight:650}.key{font-size:15px;display:flex;gap:16px}.blue{color:#215fbd}.red{color:#b84c09}.green{color:#017869}#h{width:100%;accent-color:#bb5109;cursor:pointer;margin:14px 0}button{border-radius:8px;border:1px solid #c6d2da;background:white;color:inherit;font:inherit;cursor:pointer;padding:5px 14px}button[aria-pressed=true]{background:#153849;color:white}.ctrl{margin-top:16px}#buttons{display:flex;flex-wrap:wrap;gap:7px}output{font-weight:bold;color:#a74309}text{font-variant-numeric:tabular-nums}#hint, #eq, #values{font-variant-numeric:tabular-nums}@media(max-width:720px){.row{grid-template-columns:1fr;padding:6px}main{padding:12px}aside{padding:10px}h1{font-size:22px}button{padding:4px 9px}.key{font-size:14px}}
+</style>
+<main>
+<header><h1>在 A 点，曲线有多陡？</h1><div class="key"><b class="blue">曲线 y = x²</b><b class="red">两点连线</b><b class="green">A 点切线</b></div></header>
+<div class="row">
+<svg viewBox="0 0 544 394" role="img" aria-label="抛物线上的 A 点固定在 (3,9)。B 点靠近 A 点时，橙色直线逐渐与绿色切线重合。">
+<defs><clipPath id="box"><rect x="52" y="17" width="462" height="338"/></clipPath></defs>
+<g id="grid"></g><g clip-path="url(#box)"><path id="curve" fill="none" stroke="#215fbd" stroke-width="4"/>
+<path id="tangent" stroke="#017869" stroke-width="3.5" fill="none"/>
+<path id="tri" stroke="#bd510b" stroke-width="2" stroke-dasharray="5 4" fill="#fef0d9" fill-opacity=".66"/>
+<path id="line" fill="none" stroke="#c35309" stroke-width="3.5" stroke-dasharray="9 4"/></g>
+<g id="labels" font-weight="650" stroke="white" stroke-width="5" paint-order="stroke"></g>
+</svg>
+<aside aria-live="polite"><div id="title"></div><div id="values"></div><div id="eq"></div><p id="hint"></p></aside>
+</div>
+<div class="ctrl"><label for="h">把滑块向左拖，让 B 靠近 A　<output id="readout"></output></label><input id="h" type="range" min="0" max="1" step=".01" value="1"><div id="buttons"><button data-v="1">h = 1</button><button data-v=".5">0.5</button><button data-v=".1">0.1</button><button data-v=".01">0.01</button><button data-v="0">看极限</button></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), X=x=>52+110*(x-0.8),Y=y=>355-16*y,pt=(x,y)=>X(x)+','+Y(y),n=x=>String(+x.toFixed(4))
+const label=(x,y,t,c,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'">'+t+'</text>'
+const dot=(x,y,c)=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="6" stroke="white" stroke-width="2" fill="'+c+'"/>'
+for(let x=1;x<=5;x++)$('grid').innerHTML+='<path d="M'+X(x)+' 18V355" stroke="#e2e9ef"/>'+label(X(x),378,x,'#64758a')
+for(const y of [0,4,9,12,16,20])$('grid').innerHTML+='<path d="M52 '+Y(y)+'H514" stroke="#e2e9ef"/>'+label(36,Y(y)+5,y,'#64758a')
+$('grid').innerHTML+=label(530,360,'x','#435874')+label(35,17,'y','#435874')
+$('curve').setAttribute('d',Array.from({length:421},(_,i)=>{let x=.8+i/100;return(i?'L':'M')+pt(x,x*x)}).join(''))
+const slope=m=>'M'+pt(.8,9-2.2*m)+'L'+pt(5,9+2*m)
+$('tangent').setAttribute('d',slope(6))
+function draw(){
+ const h=Number($('h').value),x=3+h,y=x*x,dy=y-9
+ $('line').setAttribute('d',h?slope(6+h):'')
+ $('tri').setAttribute('d',h?'M'+pt(3,9)+'L'+pt(x,9)+'L'+pt(x,y)+'Z':'')
+ let marks=dot(3,9,'#152c41')+label(X(3)-14,Y(9)-9,'A (3, 9)','#152c41','end')
+ if(h){
+ marks+=dot(x,y,'#bd510b')+label(X(x)+13,Y(y)-10,'B','#a74309','start')
+ if(h>=.5) marks+=label(X(3+h/2),Y(9)+25,'右移 '+n(h),'#a74309')+label(X(x)+11,Y(9+dy/2)+6,'上升 '+n(dy),'#a74309','start')
+ }else{
+ marks+=label(429,103,'斜率 = 6','#017869','start')
+ }
+ $('labels').innerHTML=marks
+ $('title').textContent=h?'从 A 走到 B':'只看 A 点的方向'
+ $('readout').textContent=h?'h = '+n(h):'h → 0'
+ $('values').innerHTML=h?'A = (3, 9)<br>B = ('+n(x)+', '+n(y)+')<br>水平变化　'+n(x)+' − 3 = '+n(h)+'<br>竖直变化　'+n(y)+' − 9 = '+n(dy):'两点斜率 = 6 + h（h ≠ 0）<br>当 h 趋近 0 时，斜率趋近 6。<br>绿色切线经过 A (3, 9)。'
+ $('eq').textContent=h?'斜率 = '+n(dy)+' ÷ '+n(h)+' = '+n(6+h):'切线斜率 = 6'
+ $('hint').textContent=h?'橙线表示这一段的平均变化率。缩短水平距离，看看它怎样接近绿线。':'沿切线向右走 1，上升 6。在曲线上从 x = 3 走到 4，实际会上升 7。'
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.v)===h))
+}
+$('h').oninput=draw
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('h').value=b.dataset.v;draw()})
+draw()
+</script>
+</html>
