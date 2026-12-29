@@ -2,7 +2,7 @@
 
 [示例代码](example.py) · [数学笔记](../../涉及数学相关知识/README.md) · [讲义](README.md) · [练习](exercise.md) · [学习计划](../../学习计划.md)
 
-**今天学到哪里了？** 已经用两种方法训练了一个参数，也手算了注意力权重和加权平均。明天从讲义第 3 节「文字怎么变成数字」继续。
+**今天学到哪里了？** 已经用两种方法训练了一个参数，也手算了注意力权重和加权平均。已完成分词实验。下次从 [local_tokens.py 的第 47 行](local_tokens.py#L47) 继续，看模型拿到 Token ID 后怎样预测下一个 Token。
 
 ## 1. 训练改变了什么？
 
@@ -122,18 +122,71 @@ cd /Volumes/T7/llm-harness/lessons/day02
 | `:g` 与 `:.4f` | 默认 6 位有效数字与固定 4 位小数。显示为 0.0000 的值仍可能大于 0 |
 | `1e-6` | 科学计数法，表示 0.000001。这里的 e 表示 10 的幂 |
 
-## 5. 明天从这里继续
+## 5. 分词 · 一个「你」怎么变成两个 ID？
 
-先打开 [讲义第 3 节](README.md) 和 [local_tokens.py](local_tokens.py)，做[练习 C](exercise.md)。观察「你好」「中国」「世界」同样是两个汉字，分词后的 token 数是否相同。
+[local_tokens.py](local_tokens.py) 中的 `show_tokens()` 读取 SmolLM2 的 `tokenizer.json`。分词只用词表和规则，不需要把模型权重加载到内存里。
+
+```python
+ids = tokenizer.encode("你", add_special_tokens=False).ids
+print(ids)                    # [18645, 250]
+print(tokenizer.decode(ids))  # 你
+```
+
+| 步骤 | 「你」在这一步的表示 | 发生了什么 |
+|---|---|---|
+| Unicode | `U+4F60` | 字符的编号，写成十进制是 20320。Python 字符串已经是 Unicode，无需手动调用 `ord()` |
+| UTF-8 | `E4 BD A0` | 编码成 3 个字节，写成十进制是 228、189、160 |
+| 字节映射 | `ä`、`½`、`ł` | 每个字节有一个可见符号作别名。160 映射到 `ł`，所以直接调用 `chr(160)` 得不到它 |
+| BPE 合并 | `ä½`、`ł` | 按 `merges` 的优先级合并相邻单元。前两个能合并，剩下的一对没有对应规则 |
+| 查词表 | `[18645, 250]` | 用 `vocab` 找到两个 Token 各自的编号 |
+
+**合并减少的是 Token 的个数。** 编号只用来标识词表里的条目。解码时先反查词表，拼回字节，再按 UTF-8 还原文字。这里两个 Token 共同表示一个汉字，分别解码会看到 `�`，整组解码才能看到「你」。
+
+### 本地分词对比
+
+同一个字的 Unicode 编号固定，分成几个 Token 取决于分词器。以下是直接输入纯文本、不加聊天模板的实测结果。
+
+| 输入 | 字符数 | SmolLM2 135M | Qwen3 4B |
+|---|---:|---|---|
+| 你 | 1 | 2 个，`[18645, 250]` | 1 个，`[56568]` |
+| 我喜欢编程 | 5 | 14 个 | 2 个，`我喜欢` 和 `编程`，ID 为 `[109366, 110569]` |
+
+[练习 C](exercise.md) 中，「你好」「中国」「世界」都是两个汉字，SmolLM2 分别得到 4、3、5 个 Token。`Hello World` 和 `Hello world` 都是 2 个 Token，第二个 ID 却从 2260 变成了 905。
+
+- [local_tokens.py](local_tokens.py) 用 `tokenizers` 读取独立的 `tokenizer.json`，`encode()` 返回编码对象，要用 `.ids` 取编号列表。
+- [qwen_tokens.py](qwen_tokens.py) 从本地 Ollama 的 GGUF 文件读取词表和合并规则。这个示例用 `transformers` 的 `Qwen2Tokenizer`，它的 `encode()` 直接返回编号列表。
 
 ```bash
 cd /Volumes/T7/llm-harness
-smollm2-lora/.venv/bin/python lessons/day02/local_tokens.py "你好" "中国" "世界"
+smollm2-lora/.venv/bin/python lessons/day02/local_tokens.py "你" "我喜欢编程"
+smollm2-lora/.venv/bin/python lessons/day02/qwen_tokens.py "你" "我喜欢编程"
 ```
 
-接下来按顺序学习，完成后再自行勾选。
+## 6. 下次从这里继续 · 预测下一个 Token
 
-- [ ] 比较字符数、token 数和 Token ID，看看编号怎么还原成文字。
+先看 [show_predictions()](local_tokens.py#L34)。第 43 行的分词已经学过，从第 47 行的 `model(...)` 开始，模型才用训练好的权重计算分数。
+
+```python
+logits = model(mx.array([ids]))           # 为每个位置算出词表里各个候选的分数
+last = logits[0, -1, :].astype(mx.float32)  # 取第一条输入最后一个位置的全部分数
+probabilities = mx.softmax(last)          # 将分数变成概率
+```
+
+**先想一个问题。** 两句话的最后一个 Token 都是 `314`，只把第四个 Token 从 France 换成 Japan，预测结果会怎样变化？
+
+```text
+The capital of France is    [504, 3575, 282, 4649, 314]
+The capital of Japan is     [504, 3575, 282, 3085, 314]
+```
+
+```bash
+cd /Volumes/T7/llm-harness
+smollm2-lora/.venv/bin/python lessons/day02/local_tokens.py --predict
+```
+
+脚本默认用这两句话做一次预测，每句列出概率最高的 3 个候选。先看候选和概率，再学模型怎样利用前文。
+
+- [x] 比较字符数、Token 数和 Token ID，用整组 ID 解码还原文字。
 - [ ] 了解 Embedding 怎样把编号变成向量，Q、K、V 分别做什么，注意力分数从哪里来。
 - [ ] 画出文本 → ID → 向量 → Transformer → Logits → Softmax → 下一个 token 的流程。
 - [ ] 做练习 D，观察只改国家名称后，同一个 is 后面的候选词和概率怎样变化。

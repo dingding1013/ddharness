@@ -10,6 +10,7 @@ CACHE = ROOT / "smollm2-lora/hf-cache/models--mlx-community--SmolLM2-135M-Instru
 
 
 def find_snapshot() -> Path:
+    print(sorted(CACHE.glob("*")))
     for snapshot in sorted(CACHE.glob("*")):
         if all((snapshot / name).is_file() for name in
                ("tokenizer.json", "config.json", "model.safetensors")):
@@ -22,8 +23,11 @@ def show_tokens(snapshot: Path, texts: list[str]) -> None:
 
     tokenizer = Tokenizer.from_file(str(snapshot / "tokenizer.json"))
     for text in texts:
+        # 输入匹配token id
         ids = tokenizer.encode(text, add_special_tokens=False).ids
-        print(f"{text!r}  字符数={len(text)}  token 数={len(ids)}  ID={ids}")
+
+        print(f"-- {text!r}  字符数={len(text)}  token 数={len(ids)}  ID={ids}")
+         # token id 反解汉字
         print("  解码", repr(tokenizer.decode(ids, skip_special_tokens=False)))
 
 
@@ -58,6 +62,7 @@ def main() -> None:
     if args.predict:
         show_predictions(snapshot, args.texts or ["The capital of France is", "The capital of Japan is"])
     else:
+        #print(args.texts)
         show_tokens(snapshot, args.texts or ["Hello World", "你好", "世界", "中国"])
 
 
