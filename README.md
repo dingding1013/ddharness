@@ -32,4 +32,10 @@
 
 分词只需要词表和规则。预测下一个 Token 时，模型会用训练好的权重计算每个候选的分数，再用 Softmax 转成概率。
 
-**下一步**　从 [local_tokens.py 第 47 行](lessons/day02/local_tokens.py#L47) 继续 Day 02 的[练习 D](lessons/day02/exercise.md)。只改国家名称，观察下一个 Token 的候选和概率如何变化。
+## Day 02 小结 · 三个权重如何共同预测一个值？
+
+输入 `[2, 1, 1]` 与权重 `[3, 1.5, -0.8]` 做点积，得到一个预测值 6.7。目标是 6，平方损失为 0.49。训练时要分别计算三个权重的梯度。
+
+在[学习笔记](lessons/day02/summary.md)中，用白球和红球区分熵与交叉熵，再用百分制评分观察 Softmax 如何把分数变成概率。Token ID 用来查 Embedding 表，表里保存可训练的权重，模型根据上下文计算下一个 Token 的概率。
+
+**下一步**　先学 Day 02 的[大模型如何学会人类语言](lessons/day02/language.md)。用六句短文训练一个小模型，看看它能否接上从未见过的句子。之后手算一次三个权重的更新，再从 [local_tokens.py 第 47 行](lessons/day02/local_tokens.py#L47) 继续 Day 02 的[练习 D](lessons/day02/exercise.md)。只改国家名称，观察下一个 Token 的候选和概率如何变化。

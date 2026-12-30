@@ -10,7 +10,9 @@ def predict(x: float, weight: float) -> float:
 
 
 def loss(x: float, target: float, weight: float) -> float:
-     # Y = (xw - target)²
+    # Y = (xw - target)²
+    # x = 2 weight = 5 target = 6
+    # 计算预测值与目标值的差，再平方得到损失
     error = predict(x, weight) - target
     current =  error ** 2
     #print(f"for-2 计算损失: error={error:.4f}  current={current:.4f}")
